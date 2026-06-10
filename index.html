@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tienda</title>
+    <link rel="stylesheet" href="Style/styles.css" />
+  </head>
+  <body>
+
+    <nav class="main-nav">
+      <span class="nav-brand">Tienda</span>
+      <div class="nav-links">
+        <a href="pantallas/carrito.html">Carrito</a>
+        <a href="pantallas/login.html" class="nav-link-admin">⚙ Admin</a>
+      </div>
+    </nav>
+
+    <h1>Productos</h1>
+
+    <div id="productos"></div>
+
+    <script src="JS/app.js"></script>
+    <script>
+      const contenedor = document.getElementById("productos");
+
+      function agregarAlCarrito(id) {
+        const producto = productos.find(p => p.id === id);
+        if (!producto) return;
+
+        const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+        const existente = carrito.find(item => item.id === id);
+        const cantidadActual = existente ? existente.cantidad : 0;
+
+        if (producto.stock !== undefined && producto.stock !== null) {
+          if (cantidadActual >= producto.stock) {
+            return;
+          }
+        }
+
+        if (existente) {
+          existente.cantidad++;
+        } else {
+          carrito.push({ id: producto.id, nombre: producto.nombre, precio: producto.precio, imagen: producto.imagen, cantidad: 1 });
+        }
+
+        localStorage.setItem('carrito', JSON.stringify(carrito));
+
+        const btn = document.querySelector(`[data-id="${id}"]`);
+        if (btn) {
+          btn.textContent = '¡Agregado!';
+          btn.classList.add('btn-agregado');
+          setTimeout(() => {
+            btn.textContent = 'Agregar';
+            btn.classList.remove('btn-agregado');
+          }, 1200);
+        }
+      }
+
+      productos.forEach(producto => {
+        const sinStock = producto.stock !== undefined && producto.stock !== null && producto.stock === 0;
+        contenedor.innerHTML += `
+          <div class="card">
+            <img src="${producto.imagen}" alt="${producto.nombre}" />
+            <p>${producto.nombre}</p>
+            <p>USD${producto.precio}</p>
+            <p>${producto.descripcion}</p>
+
+            <button
+              class="btn-agregar${sinStock ? ' btn-sin-stock' : ''}"
+              data-id="${producto.id}"
+              onclick="agregarAlCarrito(${producto.id})"
+              ${sinStock ? 'disabled' : ''}
+            >${sinStock ? 'Sin stock' : 'Agregar'}</button>
+          
+        `;
+      });
+
+    </script>
+    </div>
+          <a href="https://wa.me/542645579912?text= Hola, Tenes stock" target="_blank">
+          Contactar por WhatsApp
+          </a>
+  </body>
+</html>

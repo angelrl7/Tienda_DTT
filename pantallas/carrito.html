@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carrito</title>
+  <link rel="stylesheet" href="../Style/styles.css" />
+</head>
+<body>
+
+  <nav class="main-nav">
+    <span class="nav-brand">Carrito</span>
+    <div class="nav-links">
+      <a href="../index.html">← Volver a la tienda</a>
+    </div>
+  </nav>
+
+  <div class="carrito-container">
+    <div id="carrito-items"></div>
+    <div class="carrito-total" id="carrito-total"></div>
+  </div>
+
+  <script>
+    const carrito = JSON.parse(localStorage.getItem('carrito') || '[]');
+    const contenedor = document.getElementById('carrito-items');
+    const totalEl = document.getElementById('carrito-total');
+
+    if (carrito.length === 0) {
+      contenedor.innerHTML = `
+        <div class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2 3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 01-8 0"/>
+          </svg>
+          <p>Tu carrito está vacío.</p>
+        </div>`;
+      totalEl.style.display = 'none';
+    } else {
+      let total = 0;
+
+      contenedor.innerHTML = carrito.map(item => {
+        const subtotal = item.precio * item.cantidad;
+        total += subtotal;
+        return `
+          <div class="carrito-item">
+            <img src="${item.imagen}" alt="${item.nombre}" />
+            <div class="carrito-item-info">
+              <p class="carrito-item-nombre">${item.nombre}</p>
+              <p class="carrito-item-qty">x${item.cantidad}</p>
+            </div>
+            <p class="carrito-item-precio">$${subtotal.toLocaleString('es-AR')}</p>
+          </div>
+        `;
+      }).join('');
+
+      totalEl.innerHTML = `
+        <span class="total-label">Total</span>
+        <span class="total-precio">$${total.toLocaleString('es-AR')}</span>
+        <button class="btn-finalizar" onclick="finalizarCompra()">Finalizar compra</button>
+      `;
+    }
+
+    function finalizarCompra() {
+      if (carrito.length === 0) return;
+
+      let mensaje = '🛒 *Nuevo pedido:*\n\n';
+      let total = 0;
+
+      carrito.forEach(item => {
+        const subtotal = item.precio * item.cantidad;
+        total += subtotal;
+        mensaje += `• ${item.nombre} x${item.cantidad} — $${subtotal.toLocaleString('es-AR')}\n`;
+      });
+
+      mensaje += `\n*Total: $${total.toLocaleString('es-AR')}*`;
+
+      const url = `https://wa.me/542645579912?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, '_blank');
+
+      localStorage.removeItem('carrito');
+      location.reload();
+    }
+  </script>
+
+</body>
+</html>
